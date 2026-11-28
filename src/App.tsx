@@ -20,6 +20,7 @@ import { AuthModal } from './components/auth/AuthModal';
 import { AlertCircle, RefreshCw, Play, X } from 'lucide-react';
 
 const ACTIVE_PARTY_CODE_KEY = 'syncview_active_party_code';
+const EMPTY_REACTIONS: ReactionVideo[] = [];
 
 export default function App() {
   // Mode persistence (Viewer vs Reactor)
@@ -483,7 +484,7 @@ export default function App() {
               <Theatre
                 sourceVideo={theatreState?.source || null}
                 primaryReaction={theatreState?.primaryReaction || null}
-                extraReactions={theatreState?.extraReactions || []}
+                extraReactions={theatreState?.extraReactions ?? EMPTY_REACTIONS}
                 isHost={theatreState?.isHost ?? true}
                 roomCode={theatreState?.roomCode}
                 hostToken={theatreState?.hostToken}

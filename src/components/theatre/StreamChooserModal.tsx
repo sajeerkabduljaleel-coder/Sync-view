@@ -72,13 +72,15 @@ function formatDuration(secs: number | null | undefined): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
+const EMPTY_EXTRA_REACTIONS: ReactionVideo[] = [];
+
 export function StreamChooserModal({
   isOpen,
   onClose,
   onLaunchStreams,
   initialSource,
   initialPrimaryReaction,
-  initialExtraReactions = [],
+  initialExtraReactions = EMPTY_EXTRA_REACTIONS,
 }: StreamChooserModalProps) {
   const [activeTab, setActiveTab] = useState<'configure' | 'saved'>('configure');
 
@@ -126,7 +128,11 @@ export function StreamChooserModal({
   const [savedSetups, setSavedSetups] = useState<SavedStreamSetup[]>([]);
   const [formError, setFormError] = useState('');
 
-  // Load saved stream setups from catalogue service
+  const extraReactionsSignature = initialExtraReactions
+    .map((r) => `${r.id}:${r.url}:${r.introDuration}`)
+    .join('|');
+
+  // Load saved stream setups from catalogue service when modal opens or initial streams change
   useEffect(() => {
     if (isOpen) {
       catalogueService.getSavedStreamSetups().then(setSavedSetups);
@@ -143,18 +149,16 @@ export function StreamChooserModal({
         setIntroOffset(initialPrimaryReaction.introDuration);
         setReactionMode(initialPrimaryReaction.isLocalFile ? 'file' : 'url');
       }
-      if (initialExtraReactions) {
-        setExtraReactors(
-          initialExtraReactions.map((r) => ({
-            id: r.id,
-            creator: r.creator,
-            url: r.url,
-            introDuration: r.introDuration,
-          }))
-        );
-      }
+      setExtraReactors(
+        initialExtraReactions.map((r) => ({
+          id: r.id,
+          creator: r.creator,
+          url: r.url,
+          introDuration: r.introDuration,
+        }))
+      );
     }
-  }, [isOpen, initialSource, initialPrimaryReaction, initialExtraReactions]);
+  }, [isOpen, initialSource, initialPrimaryReaction, extraReactionsSignature]);
 
   if (!isOpen) return null;
 

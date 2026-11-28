@@ -141,6 +141,21 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(function
   const onAdapterChangeRef = useRef(onAdapterChange);
   onAdapterChangeRef.current = onAdapterChange;
 
+  const handleYouTubeRef = useCallback((inst: MediaPlayerAdapter | null) => {
+    youtubePlayerRef.current = inst;
+    if (inst) onAdapterChangeRef.current?.(inst);
+  }, []);
+
+  const handlePatreonRef = useCallback((inst: MediaPlayerAdapter | null) => {
+    patreonPlayerRef.current = inst;
+    if (inst) onAdapterChangeRef.current?.(inst);
+  }, []);
+
+  const handleDriveEmbedRef = useCallback((inst: MediaPlayerAdapter | null) => {
+    driveEmbedRef.current = inst;
+    if (inst) onAdapterChangeRef.current?.(inst);
+  }, []);
+
   const resolveCurrentAdapter = useCallback((): MediaPlayerAdapter | null => {
     if (!src) return null;
     if (providerInfo.provider === 'youtube') {
@@ -425,10 +440,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(function
       <div className="relative w-full h-full flex items-center justify-center bg-black overflow-hidden aspect-video">
         {src && providerInfo.provider === 'youtube' && providerInfo.videoId ? (
           <YouTubePlayer
-            ref={(inst) => {
-              youtubePlayerRef.current = inst;
-              if (inst) onAdapterChange?.(inst);
-            }}
+            ref={handleYouTubeRef}
             id={id}
             videoId={providerInfo.videoId}
             title={title}
@@ -473,10 +485,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(function
           />
         ) : src && providerInfo.provider === 'patreon' ? (
           <PatreonExternalPlayer
-            ref={(inst) => {
-              patreonPlayerRef.current = inst;
-              if (inst) onAdapterChange?.(inst);
-            }}
+            ref={handlePatreonRef}
             id={id}
             url={src}
             title={title}
@@ -487,10 +496,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(function
           />
         ) : src && forceDriveEmbed && providerInfo.fileId ? (
           <GoogleDriveEmbedPlayer
-            ref={(inst) => {
-              driveEmbedRef.current = inst;
-              if (inst) onAdapterChange?.(inst);
-            }}
+            ref={handleDriveEmbedRef}
             id={id}
             fileId={providerInfo.fileId}
             title={title}

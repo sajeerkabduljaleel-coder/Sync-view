@@ -95,7 +95,11 @@ export function WatchPartiesList({
   useEffect(() => {
     const matching = reactions.filter((r) => r.sourceId === selectedSourceId);
     const fallback = matching[0] || reactions[0];
-    if (fallback && !matching.some((r) => r.id === selectedReactionId)) {
+    if (
+      fallback &&
+      fallback.id !== selectedReactionId &&
+      !matching.some((r) => r.id === selectedReactionId)
+    ) {
       setSelectedReactionId(fallback.id);
     }
   }, [selectedSourceId, reactions, selectedReactionId]);

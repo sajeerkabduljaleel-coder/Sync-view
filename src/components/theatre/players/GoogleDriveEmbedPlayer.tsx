@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useImperativeHandle, forwardRef } from 'react';
+import React, { useImperativeHandle, useMemo, forwardRef } from 'react';
 import {
   MANUAL_ONLY_CAPABILITIES,
   MediaPlayerAdapter,
@@ -48,7 +48,8 @@ export const GoogleDriveEmbedPlayer = forwardRef<MediaPlayerAdapter, GoogleDrive
     const embedUrl = `https://drive.google.com/file/d/${fileId}/preview`;
     const shareUrl = `https://drive.google.com/file/d/${fileId}/view`;
 
-    useImperativeHandle(ref, () => createGoogleDrivePreviewAdapter(id), [id]);
+    const adapter = useMemo(() => createGoogleDrivePreviewAdapter(id), [id]);
+    useImperativeHandle(ref, () => adapter, [adapter]);
 
     return (
       <div className={`relative bg-black rounded-xl overflow-hidden aspect-video flex flex-col ${className}`}>

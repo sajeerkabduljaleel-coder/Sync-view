@@ -103,10 +103,12 @@ interface TheatreProps {
   onClearJoinPartyError?: () => void;
 }
 
+const EMPTY_EXTRA_REACTIONS: ReactionVideo[] = [];
+
 export function Theatre({
   sourceVideo: initialSourceVideo,
   primaryReaction: initialPrimaryReaction,
-  extraReactions: initialExtraReactions = [],
+  extraReactions: initialExtraReactions = EMPTY_EXTRA_REACTIONS,
   isHost = true,
   roomCode,
   hostToken,
@@ -243,7 +245,7 @@ export function Theatre({
     setSourceVideo(initialSourceVideo || null);
     setPrimaryReaction(initialPrimaryReaction || null);
     setActiveNotes(initialPrimaryReaction?.notes || []);
-    setExtraReactions(initialExtraReactions || []);
+    setExtraReactions(initialExtraReactions);
   }, [initialSourceVideo, initialPrimaryReaction, initialExtraReactions]);
 
   useEffect(() => {
@@ -1712,9 +1714,6 @@ export function Theatre({
                 onAdapterChange={(adapter) => {
                   controllerRef.current?.registerSourceAdapter(adapter);
                 }}
-                ref={(inst) => {
-                  if (inst) controllerRef.current?.registerSourceAdapter(inst.getAdapter());
-                }}
                 className="w-full h-full"
               />
             </div>
@@ -1766,14 +1765,6 @@ export function Theatre({
                 onAdapterChange={(adapter) => {
                   controllerRef.current?.registerReactionAdapter(primaryReaction.id, adapter);
                 }}
-                ref={(inst) => {
-                  if (inst) {
-                    controllerRef.current?.registerReactionAdapter(
-                      primaryReaction.id,
-                      inst.getAdapter()
-                    );
-                  }
-                }}
                 className="w-full h-full"
               />
             </div>
@@ -1813,11 +1804,6 @@ export function Theatre({
                       onTogglePlay={handlePlayToggle}
                       onAdapterChange={(adapter) => {
                         controllerRef.current?.registerReactionAdapter(rx.id, adapter);
-                      }}
-                      ref={(inst) => {
-                        if (inst) {
-                          controllerRef.current?.registerReactionAdapter(rx.id, inst.getAdapter());
-                        }
                       }}
                       className="w-full h-full"
                     />

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useImperativeHandle, forwardRef } from 'react';
+import React, { useImperativeHandle, useMemo, forwardRef } from 'react';
 import {
   MANUAL_ONLY_CAPABILITIES,
   MediaPlayerAdapter,
@@ -59,7 +59,8 @@ export const PatreonExternalPlayer = forwardRef<MediaPlayerAdapter, PatreonExter
     { id, url, title, subtitle, avatar, targetTimestamp = 0, className = '' },
     ref
   ) {
-    useImperativeHandle(ref, () => createPatreonExternalAdapter(id), [id]);
+    const adapter = useMemo(() => createPatreonExternalAdapter(id), [id]);
+    useImperativeHandle(ref, () => adapter, [adapter]);
 
     return (
       <div
